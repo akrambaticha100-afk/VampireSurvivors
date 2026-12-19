@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-19T15:38:10.639Z",
+  "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "isHardwareGpu": true,
+  "maps": {
+    "tokyo": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 92,
+      "avgTriangles": 69747,
+      "samples": [
+        {
+          "district": "tokyo_market",
+          "fps": 60,
+          "calls": 91,
+          "tris": 77882
+        },
+        {
+          "district": "tokyo_docks",
+          "fps": 60,
+          "calls": 93,
+          "tris": 68646
+        },
+        {
+          "district": "tokyo_spire",
+          "fps": 60,
+          "calls": 91,
+          "tris": 72030
+        },
+        {
+          "district": "tokyo_shrine",
+          "fps": 60,
+          "calls": 88,
+          "tris": 65608
+        },
+        {
+          "district": "tokyo_metro",
+          "fps": 60,
+          "calls": 95,
+          "tris": 64570
+        }
+      ]
+    },
+    "paris": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 72,
+      "avgTriangles": 71084,
+      "samples": [
+        {
+          "district": "paris_seine",
+          "fps": 60,
+          "calls": 76,
+          "tris": 74274
+        },
+        {
+          "district": "paris_louvre",
+          "fps": 60,
+          "calls": 74,
+          "tris": 74540
+        },
+        {
+          "district": "paris_eiffel",
+          "fps": 60,
+          "calls": 69,
+          "tris": 69570
+        },
+        {
+          "district": "paris_montmartre",
+          "fps": 60,
+          "calls": 73,
+          "tris": 68988
+        },
+        {
+          "district": "paris_opera",
+          "fps": 60,
+          "calls": 69,
+          "tris": 68046
+        }
+      ]
+    },
+    "gotham": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 69,
+      "avgTriangles": 26830,
+      "samples": [
+        {
+          "district": "gotham_cathedral",
+          "fps": 60,
+          "calls": 89,
+          "tris": 38984
+        },
+        {
+          "district": "gotham_chinatown",
+          "fps": 60,
+          "calls": 65,
+          "tris": 27246
+        },
+        {
+          "district": "gotham_harbor",
+          "fps": 60,
+          "calls": 63,
+          "tris": 20922
+        },
+        {
+          "district": "gotham_subway",
+          "fps": 60,
+          "calls": 64,
+          "tris": 21716
+        },
+        {
+          "district": "gotham_park",
+          "fps": 60,
+          "calls": 62,
+          "tris": 25280
+        }
+      ]
+    },
+    "glade": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 60,
+      "avgTriangles": 36492,
+      "samples": [
+        {
+          "district": "glade_heartwood",
+          "fps": 60,
+          "calls": 58,
+          "tris": 36752
+        },
+        {
+          "district": "glade_waterfall",
+          "fps": 60,
+          "calls": 61,
+          "tris": 36464
+        },
+        {
+          "district": "glade_temple",
+          "fps": 60,
+          "calls": 61,
+          "tris": 38296
+        },
+        {
+          "district": "glade_druid",
+          "fps": 60,
+          "calls": 60,
+          "tris": 36066
+        },
+        {
+          "district": "glade_cliffs",
+          "fps": 60,
+          "calls": 60,
+          "tris": 34884
+        }
+      ]
+    },
+    "ember": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 59,
+      "avgTriangles": 36059,
+      "samples": [
+        {
+          "district": "ember_bridges",
+          "fps": 60,
+          "calls": 57,
+          "tris": 34028
+        },
+        {
+          "district": "ember_fortress",
+          "fps": 60,
+          "calls": 60,
+          "tris": 35920
+        },
+        {
+          "district": "ember_geysers",
+          "fps": 60,
+          "calls": 60,
+          "tris": 37220
+        },
+        {
+          "district": "ember_graveyard",
+          "fps": 60,
+          "calls": 59,
+          "tris": 36906
+        },
+        {
+          "district": "ember_village",
+          "fps": 60,
+          "calls": 60,
+          "tris": 36220
+        }
+      ]
+    },
+    "crypt": {
+      "districtsVisited": 6,
+      "avgFps": 60,
+      "low1PctFps": 60,
+      "avgDrawCalls": 59,
+      "avgTriangles": 37503,
+      "samples": [
+        {
+          "district": "crypt_caverns",
+          "fps": 60,
+          "calls": 57,
+          "tris": 37968
+        },
+        {
+          "district": "crypt_lake",
+          "fps": 60,
+          "calls": 60,
+          "tris": 40844
+        },
+        {
+          "district": "crypt_cathedral",
+          "fps": 60,
+          "calls": 60,
+          "tris": 36480
+        },
+        {
+          "district": "crypt_garden",
+          "fps": 60,
+          "calls": 59,
+          "tris": 35930
+        },
+        {
+          "district": "crypt_sarcophagus",
+          "fps": 60,
+          "calls": 59,
+          "tris": 36292
+        }
+      ]
+    }
+  }
+}
