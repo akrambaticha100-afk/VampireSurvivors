@@ -227,12 +227,12 @@ test("loadout starting weapons, character skins, and keybind sanitization", () =
 
   const def = defaultKeybinds();
   assert.equal(def.up, "w");
-  assert.equal(def.autoFire, true);
+  assert.equal(def.autoFire, false);
   assert.equal(formatKeycap(" "), "SPACE");
   assert.equal(formatKeycap("escape"), "ESC");
   assert.equal(formatKeycap("w"), "W");
 
-  const parsed = parseKeybinds({ up: "I", shoot: " ", autoFire: false, dash: "" });
+  const parsed = parseKeybinds({ up: "I", shoot: " ", autoFire: true, dash: "" });
   assert.equal(parsed.up, "i");
   assert.equal(parsed.shoot, " ");
   assert.equal(parsed.autoFire, false);

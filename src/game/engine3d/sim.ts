@@ -241,6 +241,7 @@ export class Sim {
   cameraYaw = Math.PI;
   aimDir: { x: number; y: number } | null = null;
   manualFiring = false;
+  fireQueued = false;
   lastAimAngle = 0;
   weaponRecoil = 0;
   recoilKick = 0;
@@ -869,7 +870,7 @@ export class Sim {
     this.orbitHitFlash = Math.max(0, this.orbitHitFlash - dt * 4.5);
 
     // Pre-fire charge indicators for Bow draw-back and Laser coil charge-up
-    const canFire = this.keybinds.autoFire || this.manualFiring;
+    const canFire = this.manualFiring || this.fireQueued;
     if (this.heldWeapon === "bow" && this.wl.bow > 0 && canFire) {
       const rem = this.wt.bow;
       this.bowCharge = rem < 0.28 ? Math.max(0, Math.min(1, 1 - rem / 0.28)) : 0;
@@ -2322,7 +2323,7 @@ export class Sim {
 
   private aimAngle(maxRange = 220): number {
     const p = this.p;
-    if (this.manualFiring && this.aimDir) {
+    if ((this.manualFiring || this.fireQueued) && this.aimDir) {
       return Math.atan2(this.aimDir.y, this.aimDir.x);
     }
     const t = this.nearest(p.x, p.y, maxRange);
@@ -2333,18 +2334,18 @@ export class Sim {
 
   private updateWeapons(dt: number) {
     const p = this.p;
-    const canFireManual = this.keybinds.autoFire || this.manualFiring;
+    const wantsFire = this.manualFiring || this.fireQueued;
     const shrineCdMul = this.parisMap && this.shrineActive ? 0.78 : 1;
     for (const id of WEAPON_IDS) {
       if (!this.wl[id] || id === "orbit" || id === "frost") continue;
       this.wt[id] = Math.max(0, this.wt[id] - dt);
-      const isAimed = id === "axe" || id === "bow" || id === "shotgun" || id === "ak47" || id === "laser" || id === "pulse" || id === "rail";
-      if (this.wt[id] <= 0 && (!isAimed || canFireManual)) {
+      if (this.wt[id] <= 0 && wantsFire) {
         const nextCd = this.fire(id, this.wl[id], this.evo.has(id)) * p.cd * shrineCdMul;
         this.wt[id] = nextCd;
         this.wtMax[id] = nextCd;
       }
     }
+    this.fireQueued = false;
 
     const orbitL = this.wl.orbit;
     if (orbitL > 0) {
@@ -2585,7 +2586,7 @@ export class Sim {
     }
     if (id === "pulse") {
       const t = this.nearest(p.x, p.y, 200);
-      if (!t && !this.manualFiring) return 0.2;
+      if (!t && !this.manualFiring && !this.fireQueued) return 0.2;
       const base = this.aimAngle(200), count = E ? 1 : 1 + Math.floor((L - 1) / 2);
       for (let i = 0; i < count; i++) {
         const a = base + (i - (count - 1) / 2) * 0.15;

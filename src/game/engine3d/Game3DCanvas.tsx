@@ -388,7 +388,10 @@ export function Game3DCanvas({
           return;
         }
         if (k === kb.dash && !e.repeat) sim.tryDash();
-        if (k === kb.shoot) sim.manualFiring = true;
+        if (k === kb.shoot) {
+          sim.manualFiring = true;
+          if (!e.repeat) sim.fireQueued = true;
+        }
         sim.keys.add(k);
       } else {
         if (k === kb.shoot) sim.manualFiring = false;
@@ -399,6 +402,7 @@ export function Game3DCanvas({
     const onBlur = () => {
       sim.keys.clear();
       sim.manualFiring = false;
+      sim.fireQueued = false;
     };
 
     window.addEventListener("keydown", onKey);
@@ -424,14 +428,20 @@ export function Game3DCanvas({
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse") {
       if (e.button === 0 && simRef.current) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        if (rect.width && rect.height) {
-          const dx = e.clientX - (rect.left + rect.width * 0.5);
-          const dy = e.clientY - (rect.top + rect.height * 0.5);
-          const d = Math.hypot(dx, dy) || 1;
-          simRef.current.aimDir = { x: dx / d, y: dy / d };
+        if (simRef.current.cameraMode === "thirdperson") {
+          const yaw = simRef.current.cameraYaw;
+          simRef.current.aimDir = { x: Math.sin(yaw), y: Math.cos(yaw) };
+        } else {
+          const rect = e.currentTarget.getBoundingClientRect();
+          if (rect.width && rect.height) {
+            const dx = e.clientX - (rect.left + rect.width * 0.5);
+            const dy = e.clientY - (rect.top + rect.height * 0.5);
+            const d = Math.hypot(dx, dy) || 1;
+            simRef.current.aimDir = { x: dx / d, y: dy / d };
+          }
         }
         simRef.current.manualFiring = true;
+        simRef.current.fireQueued = true;
       }
       return;
     }
@@ -444,7 +454,10 @@ export function Game3DCanvas({
     if (oxCss > rect.width * 0.5 && aimTouchIdRef.current === null) {
       aimTouchIdRef.current = e.pointerId;
       aimTouchLastXRef.current = e.clientX;
-      if (simRef.current) simRef.current.manualFiring = true;
+      if (simRef.current) {
+        simRef.current.manualFiring = true;
+        simRef.current.fireQueued = true;
+      }
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {}

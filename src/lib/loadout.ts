@@ -146,7 +146,7 @@ export function defaultKeybinds(): Keybinds {
     shoot: " ",
     pause: "escape",
     mute: "m",
-    autoFire: true,
+    autoFire: false,
   };
 }
 
@@ -161,7 +161,8 @@ export function parseKeybinds(raw: unknown): Keybinds {
       base[k] = v.toLowerCase();
     }
   }
-  if (typeof o.autoFire === "boolean") base.autoFire = o.autoFire;
+  // Manual shooting is always enforced; weapons never auto-fire on their own.
+  base.autoFire = false;
   return base;
 }
 

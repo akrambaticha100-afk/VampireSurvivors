@@ -122,15 +122,10 @@ export function ControlsPanel({
               onListen={setListening}
             />
           </div>
-          <button
-            type="button"
-            className={`${s.autoFireBtn} ${keybinds.autoFire ? s.autoFireOn : ""}`}
-            aria-pressed={keybinds.autoFire}
-            onClick={() => onChange({ ...keybinds, autoFire: !keybinds.autoFire })}
-          >
-            <span>Auto-Fire</span>
-            <strong>{keybinds.autoFire ? "ON" : "OFF (Manual)"}</strong>
-          </button>
+          <div className={s.autoFireBtn}>
+            <span>Firing Mode</span>
+            <strong>MANUAL (Click / Hold to Shoot)</strong>
+          </div>
         </div>
 
         {/* Actions: Dash, Pause, Mute */}

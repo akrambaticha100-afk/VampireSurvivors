@@ -241,6 +241,10 @@ export class Game {
   private evo = new Set<WeaponId>();
   private orbitAngle = 0;
   private frostTick = 0;
+  private manualFiring = false;
+  private fireQueued = false;
+  private aimDir: { x: number; y: number } | null = null;
+  private aimTouchId: number | null = null;
 
   private enemies: Enemy[] = [];
   private shots: Shot[] = [];
@@ -328,6 +332,7 @@ export class Game {
 
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("keyup", this.onKey);
+    window.addEventListener("blur", this.onBlur);
     canvas.addEventListener("pointerdown", this.onPointer);
     canvas.addEventListener("pointermove", this.onPointer);
     canvas.addEventListener("pointerup", this.onPointer);
@@ -342,6 +347,7 @@ export class Game {
     stopMusic();
     window.removeEventListener("keydown", this.onKey);
     window.removeEventListener("keyup", this.onKey);
+    window.removeEventListener("blur", this.onBlur);
     this.canvas.removeEventListener("pointerdown", this.onPointer);
     this.canvas.removeEventListener("pointermove", this.onPointer);
     this.canvas.removeEventListener("pointerup", this.onPointer);
@@ -405,23 +411,67 @@ export class Game {
   }
 
   // ---------- input ----------
+  private onBlur = () => {
+    this.keys.clear();
+    this.manualFiring = false;
+    this.fireQueued = false;
+    this.aimTouchId = null;
+    this.joy = null;
+  };
+
   private onKey = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
     if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
     if (e.type === "keydown") {
       if (k === "escape" || k === "p") { if (!e.repeat) this.togglePause(); return; }
-      if ((k === " " || k === "shift") && !e.repeat) this.tryDash();
+      if (k === "shift" && !e.repeat) this.tryDash();
+      if (k === " ") {
+        this.manualFiring = true;
+        if (!e.repeat) this.fireQueued = true;
+      }
       this.keys.add(k);
-    } else this.keys.delete(k);
+    } else {
+      if (k === " ") this.manualFiring = false;
+      this.keys.delete(k);
+    }
   };
 
   private onPointer = (e: PointerEvent) => {
     const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const x = ((e.clientX - rect.left) / rect.width) * VIEW_W, y = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    const dx = x - VIEW_W * 0.5;
+    const dy = y - VIEW_H * 0.5;
+    const dl = Math.hypot(dx, dy);
+
+    if (e.pointerType === "mouse") {
+      if (dl > 0.5) this.aimDir = { x: dx / dl, y: dy / dl };
+      if (e.type === "pointerdown" && e.button === 0) {
+        this.manualFiring = true;
+        this.fireQueued = true;
+      } else if (e.type === "pointerup" || e.type === "pointercancel") {
+        this.manualFiring = false;
+      }
+      return;
+    }
+
     if (e.type === "pointerdown") {
-      if (e.pointerType === "mouse") return;
+      if (x > VIEW_W * 0.5 && this.aimTouchId === null) {
+        this.aimTouchId = e.pointerId;
+        if (dl > 0.5) this.aimDir = { x: dx / dl, y: dy / dl };
+        this.manualFiring = true;
+        this.fireQueued = true;
+        return;
+      }
       if (this.joy) this.tryDash();
       else this.joy = { ox: x, oy: y, x, y, id: e.pointerId };
+    } else if (this.aimTouchId === e.pointerId) {
+      if (e.type === "pointermove") {
+        if (dl > 0.5) this.aimDir = { x: dx / dl, y: dy / dl };
+      } else {
+        this.aimTouchId = null;
+        this.manualFiring = false;
+      }
     } else if (this.joy && e.pointerId === this.joy.id) {
       if (e.type === "pointermove") { this.joy.x = x; this.joy.y = y; } else this.joy = null;
     }
@@ -942,13 +992,25 @@ export class Game {
   }
 
   // ---------- weapons ----------
+  private aimAngle2D(maxRange = 220): number {
+    const p = this.p;
+    if (this.aimDir) return Math.atan2(this.aimDir.y, this.aimDir.x);
+    const t = this.nearest(p.x, p.y, maxRange);
+    if (t) return Math.atan2(t.y - p.y, t.x - p.x);
+    return Math.atan2(p.dirY, p.dirX);
+  }
+
   private updateWeapons(dt: number) {
     const p = this.p;
+    const wantsFire = this.manualFiring || this.fireQueued;
     for (const id of WEAPON_IDS) {
       if (!this.wl[id] || id === "orbit" || id === "frost") continue;
-      this.wt[id] -= dt;
-      if (this.wt[id] <= 0) this.wt[id] = this.fire(id, this.wl[id], this.evo.has(id)) * p.cd;
+      this.wt[id] = Math.max(0, this.wt[id] - dt);
+      if (this.wt[id] <= 0 && wantsFire) {
+        this.wt[id] = this.fire(id, this.wl[id], this.evo.has(id)) * p.cd;
+      }
     }
+    this.fireQueued = false;
 
     const orbitL = this.wl.orbit;
     if (orbitL > 0) {
@@ -994,8 +1056,7 @@ export class Game {
     };
 
     if (id === "axe") {
-      const t = this.nearest(p.x, p.y, 190);
-      const base = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.dirY, p.dirX);
+      const base = this.aimAngle2D(190);
       const count = E ? 3 : L >= 3 ? 2 : 1;
       for (let i = 0; i < count; i++) {
         const a = base + (i - (count - 1) / 2) * 0.28;
@@ -1005,8 +1066,7 @@ export class Game {
       return E ? 0.55 : 1.15 - 0.08 * L;
     }
     if (id === "bow") {
-      const t = this.nearest(p.x, p.y, 240);
-      const base = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.dirY, p.dirX);
+      const base = this.aimAngle2D(240);
       const count = E ? 3 : L >= 4 ? 2 : 1;
       for (let i = 0; i < count; i++) {
         const a = base + (i - (count - 1) / 2) * 0.14;
@@ -1016,8 +1076,7 @@ export class Game {
       return E ? 0.34 : 0.68 - 0.06 * L;
     }
     if (id === "shotgun") {
-      const t = this.nearest(p.x, p.y, 160);
-      const base = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.dirY, p.dirX);
+      const base = this.aimAngle2D(160);
       const pellets = E ? 9 : 4 + L;
       for (let i = 0; i < pellets; i++) {
         const frac = pellets > 1 ? i / (pellets - 1) - 0.5 : 0;
@@ -1028,24 +1087,20 @@ export class Game {
       return E ? 0.55 : 1.08 - 0.07 * L;
     }
     if (id === "ak47") {
-      const t = this.nearest(p.x, p.y, 230);
-      const base = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.dirY, p.dirX);
+      const base = this.aimAngle2D(230);
       const a = base + (Math.random() - 0.5) * 0.13;
       shot(Math.cos(a) * 310, Math.sin(a) * 310, E ? 16 : 6 + 2.5 * L, { pierce: E ? 3 : 1, r: 1.85 * p.area, life: 0.85, color: "#ffcd75" });
       sfx("shoot", 1.25);
       return E ? 0.08 : 0.165 - 0.014 * L;
     }
     if (id === "laser") {
-      const t = this.nearest(p.x, p.y, 240);
-      const a = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.dirY, p.dirX);
+      const a = this.aimAngle2D(240);
       shot(Math.cos(a) * 420, Math.sin(a) * 420, E ? 44 : 16 + 6 * L, { pierce: 999, r: (E ? 6 : 3.5) * p.area, life: 0.45, color: E ? "#ffcd75" : "#73eff7" });
       sfx("shoot", 0.65);
       return E ? 0.42 : 0.88 - 0.07 * L;
     }
     if (id === "pulse") {
-      const t = this.nearest(p.x, p.y, 200);
-      if (!t) return 0.2;
-      const base = Math.atan2(t.y - p.y, t.x - p.x), count = E ? 1 : 1 + Math.floor((L - 1) / 2);
+      const base = this.aimAngle2D(200), count = E ? 1 : 1 + Math.floor((L - 1) / 2);
       for (let i = 0; i < count; i++) {
         const a = base + (i - (count - 1) / 2) * 0.15;
         shot(Math.cos(a) * 220, Math.sin(a) * 220, E ? 11 : 8 + 3 * L, { pierce: E ? 3 : 1 });
